@@ -1,0 +1,207 @@
+
+{{- $app := .Values.shopivoApps.shopivoAuthService }}
+{{- $image := .Values.images.shopivoAuthService }}
+
+# ==========================================================
+# Config Map
+# ==========================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $app.name }}-config
+  namespace: {{ .Release.Namespace }}
+data:
+  PORT: {{ $app.port | quote }}
+  NODE_ENV: "production"
+  DB_HOST: "shopivo-postgres.shopivo-postgres.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "auth"
+---
+
+# ==========================================================
+# Service Account
+# ==========================================================
+{{- if .Values.serviceAccount.create }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $app.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ $app.name }}
+  {{- with .Values.serviceAccount.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+---
+{{- end }}
+
+# ==========================================================
+# Deployment
+# ==========================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $app.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ $app.name }}
+
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+
+  selector:
+    matchLabels:
+      app: {{ $app.name }}
+
+  template:
+    metadata:
+      labels:
+        app: {{ $app.name }}
+
+    spec:
+      {{- with $image.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      serviceAccountName: {{ $app.name }}
+
+      securityContext:
+        {{- toYaml .Values.deploymentSecurityContext | nindent 8 }}
+
+      containers:
+        - name: {{ $app.name }}
+
+          image: "{{ $image.repository }}:{{ $image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ $image.pullPolicy }}
+
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+
+          ports:
+            - name: http
+              containerPort: {{ $app.port }}
+              protocol: TCP
+
+          envFrom:
+            - configMapRef:
+                name: {{ $app.name }}-config
+            - secretRef:
+                name: {{ $app.name }}-secret
+
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+
+          resources:
+            {{- toYaml $app.resources | nindent 12 }}
+
+          {{- with .Values.volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+
+      {{- with .Values.volumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+---
+# ==========================================================
+# Service
+# ==========================================================
+{{- if $app.create }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $app.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ $app.name }}
+
+spec:
+  type: {{ $app.type }}
+  ports:
+    - name: http
+      port: {{ $app.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    app: {{ $app.name }}
+---
+{{- end }}
+
+# ==========================================================
+# Reference Grant
+# ==========================================================
+{{- if and $app.httpRoute.enabled (ne .Release.Namespace "gw") }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: ReferenceGrant
+metadata:
+  name: allow-gateway
+  namespace: {{ .Release.Namespace }}
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: gw
+  to:
+    - group: ""
+      kind: Service
+      name: {{ $app.name }}
+---
+{{- end }}
+
+# ==========================================================
+# HTTP Route
+# ==========================================================
+{{- if $app.httpRoute.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ $app.name }}
+  namespace: gw
+
+spec:
+  parentRefs:
+    - name: gateway
+
+  hostnames:
+    {{- toYaml $app.httpRoute.hostname | nindent 4 }}
+
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+      backendRefs:
+        - name: {{ $app.name }}
+          namespace: {{ .Release.Namespace }}
+          port: {{ $app.port }}
+{{- end }}

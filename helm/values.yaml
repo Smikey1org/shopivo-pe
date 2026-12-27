@@ -1,0 +1,203 @@
+
+images:
+  shopivoAuthService:
+    repository: smikey1/shopivo-auth
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+    imagePullSecrets: []
+
+  shopivoProductService:
+    repository: smikey1/shopivo-product
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+    imagePullSecrets: []
+
+  shopivoCartService:
+    repository: smikey1/shopivo-cart
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+    imagePullSecrets: []
+
+  shopivoOrderService:
+    repository: smikey1/shopivo-order
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+    imagePullSecrets: []
+
+  # shopivoNginxService:
+  #   repository: smikey1/shopivo-nginx
+  #   tag: v1.0.0
+  #   pullPolicy: IfNotPresent
+  #   imagePullSecrets: []
+
+  shopivoWeb:
+    repository: smikey1/shopivo-web
+    tag: v1.0.1
+    pullPolicy: IfNotPresent
+    imagePullSecrets: []
+
+
+shopivoApps:
+  shopivoAuthService:
+    name: shopivo-auth-service
+    create: true
+    type: ClusterIP
+    port: 5001
+    httpRoute:
+      enabled: true
+      hostname:
+        - auth.shopivo.online
+    resources:
+      requests:
+        cpu: 200m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  shopivoProductService:
+    name: shopivo-product-service
+    create: true
+    type: ClusterIP
+    port: 5002
+    httpRoute:
+      enabled: true
+      hostname:
+        - product.shopivo.online
+    resources:
+      requests:
+        cpu: 200m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  shopivoCartService:
+    name: shopivo-cart-service
+    create: true
+    type: ClusterIP
+    port: 5003
+    httpRoute:
+      enabled: true
+      hostname:
+        - cart.shopivo.online
+    resources:
+      requests:
+        cpu: 200m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  shopivoOrderService:
+    name: shopivo-order-service
+    create: true
+    type: ClusterIP
+    port: 5004
+    httpRoute:
+      enabled: true
+      hostname:
+        - order.shopivo.online
+    resources:
+      requests:
+        cpu: 200m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+  # shopivoNginxService:
+  #   name: shopivo-nginx-service
+  #   create: true
+  #   type: ClusterIP
+  #   port: 80
+  #   httpRoute:
+  #     enabled: false
+  #     hostname: []
+  #   resources:
+  #     requests:
+  #       cpu: 100m
+  #       memory: 64Mi
+  #     limits:
+  #       cpu: 200m
+  #       memory: 128Mi
+
+  shopivoWeb:
+    name: shopivo-web
+    create: true
+    type: ClusterIP
+    port: 8080
+    httpRoute:
+      enabled: true
+      hostname:
+        - shopivo.online
+    resources:
+      requests:
+        cpu: 200m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+# ==========================================================
+# Common Values
+# ==========================================================
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+
+deploymentSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+  runAsGroup: 1000
+
+containerSecurityContext:
+  privileged: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+
+livenessProbe:
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  httpGet:
+    path: /health
+    port: http
+
+readinessProbe:
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  httpGet:
+    path: /health
+    port: http
+
+replicaCount: 1
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+  # targetMemoryUtilizationPercentage: 80
+
+# Additional volumes on the output Deployment definition.
+volumes: []
+  # - name: foo
+  #   secret:
+  #     secretName: mysecret
+  #     optional: false
+
+# Additional volumeMounts on the output Deployment definition.
+volumeMounts: []
+  # - name: foo
+  #   mountPath: "/etc/foo"
+  #   readOnly: true
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
