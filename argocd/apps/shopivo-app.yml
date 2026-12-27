@@ -1,16 +1,16 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: shopivo-order-service
+  name: shopivo-platform
   namespace: argocd
 
 spec:
   project: shopivo
 
   source:
-    repoURL: https://github.com/Smikey1org/shopivo-order-service.git
+    repoURL: https://github.com/Smikey1org/shopivo-pe.git
     targetRevision: main
-    path: argocd/apps
+    path: helm
 
   destination:
     server: https://kubernetes.default.svc
