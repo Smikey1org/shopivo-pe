@@ -152,27 +152,6 @@ spec:
 {{- end }}
 
 # ==========================================================
-# ReferenceGrant
-# ==========================================================
-{{- if and $app.httpRoute.enabled (ne .Release.Namespace "gw") }}
-apiVersion: gateway.networking.k8s.io/v1
-kind: ReferenceGrant
-metadata:
-  name: allow-gateway
-  namespace: {{ .Release.Namespace }}
-spec:
-  from:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      namespace: gw
-  to:
-    - group: ""
-      kind: Service
-      name: {{ $app.name }}
----
-{{- end }}
-
-# ==========================================================
 # HTTPRoute
 # ==========================================================
 {{- if $app.httpRoute.enabled }}
