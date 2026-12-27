@@ -1,23 +1,22 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: shopivo-app
+  name: shopivo-root-app
   namespace: argocd
+
 spec:
   project: default
 
   source:
-    repoURL: https://github.com/smikey1/GitOps_MicroServices.git
-    targetRevision: master
-    path: .
+    repoURL: https://github.com/Smikey1org/shopivo-pe.git
+    targetRevision: main
+    path: argocd/apps
 
   destination:
     server: https://kubernetes.default.svc
-    namespace: shopivo-app
+    namespace: argocd
 
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
-    syncOptions:
-    - CreateNamespace=true
