@@ -2,7 +2,7 @@
 images:
   shopivoAuthService:
     repository: smikey1/shopivo-auth
-    tag: v1.0.0
+    tag: v1.0.1
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
