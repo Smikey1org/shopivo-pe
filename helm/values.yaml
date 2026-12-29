@@ -1,38 +1,38 @@
 
 images:
   shopivoAuthService:
-    repository: smikey1/shopivo-auth
-    tag: v1.0.1
+    repository: smikey1/shopivo-auth-service
+    tag: v1.0.0
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
   shopivoProductService:
-    repository: smikey1/shopivo-product
+    repository: smikey1/shopivo-product-service
     tag: v1.0.0
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
   shopivoCartService:
-    repository: smikey1/shopivo-cart
+    repository: smikey1/shopivo-cart-service
     tag: v1.0.0
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
   shopivoOrderService:
-    repository: smikey1/shopivo-order
+    repository: smikey1/shopivo-order-service
     tag: v1.0.0
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
-  # shopivoNginxService:
-  #   repository: smikey1/shopivo-nginx
-  #   tag: v1.0.0
-  #   pullPolicy: IfNotPresent
-  #   imagePullSecrets: []
+  shopivoNginxService:
+    repository: smikey1/shopivo-nginx-gateway
+    tag: v1.0.0
+    pullPolicy: IfNotPresent
+    imagePullSecrets: []
 
   shopivoWeb:
     repository: smikey1/shopivo-web
-    tag: v1.0.2
+    tag: v1.0.1
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
