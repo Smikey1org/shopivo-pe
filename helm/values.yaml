@@ -106,21 +106,21 @@ shopivoApps:
         cpu: 300m
         memory: 256Mi
 
-  # shopivoNginxService:
-  #   name: shopivo-nginx-service
-  #   create: true
-  #   type: ClusterIP
-  #   port: 80
-  #   httpRoute:
-  #     enabled: false
-  #     hostname: []
-  #   resources:
-  #     requests:
-  #       cpu: 100m
-  #       memory: 64Mi
-  #     limits:
-  #       cpu: 200m
-  #       memory: 128Mi
+  shopivoNginxService:
+    name: shopivo-nginx-service
+    create: true
+    type: ClusterIP
+    port: 80
+    httpRoute:
+      enabled: false
+      hostname: []
+    resources:
+      requests:
+        cpu: 100m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
 
   shopivoWeb:
     name: shopivo-web
