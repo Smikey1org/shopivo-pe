@@ -24,11 +24,11 @@ images:
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
-  shopivoNginxService:
-    repository: smikey1/shopivo-nginx-gateway
-    tag: v1.0.0
-    pullPolicy: IfNotPresent
-    imagePullSecrets: []
+  # shopivoNginxService:
+  #   repository: smikey1/shopivo-nginx-gateway
+  #   tag: v1.0.0
+  #   pullPolicy: IfNotPresent
+  #   imagePullSecrets: []
 
   shopivoWeb:
     repository: smikey1/shopivo-web
