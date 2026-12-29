@@ -17,7 +17,7 @@ spec:
 
       commonUpdateSettings:
         updateStrategy: "newest-build"
-        allowTags: "regexp:^[a-f0-9]{12}$"
+        allowTags: "regexp:^sha-[a-f0-9]{40}$"
 
       images:
 
