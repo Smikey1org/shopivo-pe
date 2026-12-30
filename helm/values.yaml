@@ -20,7 +20,7 @@ images:
 
   shopivoOrderService:
     repository: smikey1/shopivo-order-service
-    tag: v1.0.0
+    tag: sha-e1fed5f8c4adb1495e3514cdac502577d3c685e2
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
