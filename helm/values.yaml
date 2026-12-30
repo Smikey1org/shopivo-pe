@@ -32,7 +32,7 @@ images:
 
   shopivoWeb:
     repository: smikey1/shopivo-web
-    tag: sha-40998d92c43e99dad58e21e77be880f8fad2e6fa
+    tag: sha-548d0221397b54d48cd620585af4c1b7049cf935
     pullPolicy: IfNotPresent
     imagePullSecrets: []
 
